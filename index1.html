@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Решение задач на JavaScript</title>
+    <link rel="stylesheet" href="styling.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Интерактивные решения задач</h1>
+
+    <div class="task">
+        <div class="task-title">Задание 1: Добавление сотрудника</div>
+        <div class="form-row">
+            <input type="text" id="userName" placeholder="Имя">
+            <input type="number" id="userAge" placeholder="Возраст">
+            <input type="text" id="userCity" placeholder="Город">
+            <input type="text" id="userJob" placeholder="Профессия">
+            <button onclick="addUser()">Добавить сотрудника</button>
+        </div>
+        <div id="task1" class="result">Сотрудников пока нет.</div>
+    </div>
+
+    <div class="task">
+        <div class="task-title">Задание 2: HTML-таблица из массива сотрудников</div>
+        <button onclick="renderTable()">Построить таблицу</button>
+        <div id="task2"></div>
+    </div>
+
+    <div class="task">
+        <div class="task-title">Задания 3 и 4: Произведение и накопительная сумма</div>
+        <div class="form-row">
+            <input type="text" id="numbersInput" placeholder="Числа через запятую или пробел (например: 1, 2, 3, 4)">
+            <button onclick="calcNumbers()">Вычислить</button>
+        </div>
+        <div id="task3" class="result">—</div>
+    </div>
+
+    <div class="task">
+        <div class="task-title">Задание 5: Функция range</div>
+        <div class="form-row">
+            <input type="number" id="rangeStart" placeholder="Начало" value="1">
+            <input type="number" id="rangeEnd" placeholder="Конец" value="10">
+            <input type="number" id="rangeStep" placeholder="Шаг" value="1">
+            <button onclick="runRange()">Построить массив</button>
+        </div>
+        <div id="task5" class="result">—</div>
+    </div>
+
+    <div class="task">
+        <div class="task-title">Задание 6: Фильтрация сотрудников</div>
+        <div class="form-row">
+            <select id="filterField">
+                <option value="name">Имя</option>
+                <option value="age">Возраст</option>
+                <option value="city" selected>Город</option>
+                <option value="job">Профессия</option>
+            </select>
+            <input type="text" id="filterValue" placeholder="Значение для фильтрации">
+            <button onclick="runFilter()">Отфильтровать</button>
+        </div>
+        <div id="task6" class="result">—</div>
+    </div>
+</div>
+
+<script>
+    let users = [];
+
+    function addUser() {
+        const name = document.getElementById('userName').value.trim();
+        const age = parseInt(document.getElementById('userAge').value, 10);
+        const city = document.getElementById('userCity').value.trim();
+        const job = document.getElementById('userJob').value.trim();
+
+        if (!name || isNaN(age) || !city || !job) {
+            alert('Заполните все поля корректно (возраст должен быть числом).');
+            return;
+        }
+
+        users.push({ name, age, city, job });
+
+        const lines = users.map(u => `Имя: ${u.name}, возраст: ${u.age}, город: ${u.city}, профессия: ${u.job}`);
+        document.getElementById('task1').textContent = lines.join('\n');
+
+        document.getElementById('userName').value = '';
+        document.getElementById('userAge').value = '';
+        document.getElementById('userCity').value = '';
+        document.getElementById('userJob').value = '';
+    }
+
+    function renderTableTo(containerId, data) {
+        const container = document.getElementById(containerId);
+
+        if (!data.length) {
+            container.innerHTML = '<p>Нет данных для отображения.</p>';
+            return;
+        }
+
+        const headers = Object.keys(data[0]);
+        const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${data.map(obj => {
+            const cells = headers.map(header => `<td>${obj[header]}</td>`).join('');
+            return `<tr>${cells}</tr>`;
+        }).join('')}</tbody>`;
+
+        container.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    function renderTable() {
+        if (!users.length) {
+            document.getElementById('task2').innerHTML =
+                '<p>Сначала добавьте хотя бы одного сотрудника (Задание 1).</p>';
+            return;
+        }
+        renderTableTo('task2', users);
+    }
+
+    function parseNumbers(str) {
+        return str
+            .split(/[\s,]+/)
+            .filter(s => s !== '')
+            .map(Number)
+            .filter(n => !isNaN(n));
+    }
+
+    const getProduct = (arr) => arr.reduce((acc, curr) => acc * curr, 1);
+
+    const getCumulativeSums = (arr) => {
+        let sum = 0;
+        return arr.map(num => sum += num);
+    };
+
+    function calcNumbers() {
+        const raw = document.getElementById('numbersInput').value;
+        const arr = parseNumbers(raw);
+
+        if (!arr.length) {
+            document.getElementById('task3').textContent = 'Введите хотя бы одно число.';
+            return;
+        }
+
+        const product = getProduct(arr);
+        const cumulative = getCumulativeSums(arr);
+
+        document.getElementById('task3').textContent =
+            `Исходный массив: [${arr.join(', ')}]\n` +
+            `Произведение всех элементов: ${product}\n` +
+            `Накопительные суммы: [${cumulative.join(', ')}]`;
+    }
+
+    const range = (start, end, step = 1) => {
+        if (step === 0) return [];
+        const length = Math.floor(Math.abs(end - start) / Math.abs(step)) + 1;
+        return Array.from({ length }, (_, i) => start + i * step);
+    };
+
+    function runRange() {
+        const start = parseFloat(document.getElementById('rangeStart').value);
+        const end = parseFloat(document.getElementById('rangeEnd').value);
+        const step = parseFloat(document.getElementById('rangeStep').value) || 1;
+
+        if (isNaN(start) || isNaN(end)) {
+            document.getElementById('task5').textContent = 'Введите корректные начало и конец диапазона.';
+            return;
+        }
+
+        const result = range(start, end, step);
+        document.getElementById('task5').textContent =
+            `range(${start}, ${end}, ${step}) = [${result.join(', ')}]`;
+    }
+
+    const filterData = (data, criteria) => {
+        const criteriaKeys = Object.keys(criteria);
+        return data.filter(item => criteriaKeys.every(key => item[key] === criteria[key]));
+    };
+
+    function runFilter() {
+        const field = document.getElementById('filterField').value;
+        const rawValue = document.getElementById('filterValue').value.trim();
+        const container = document.getElementById('task6');
+
+        if (!users.length) {
+            container.textContent = 'Сначала добавьте сотрудников (Задание 1).';
+            return;
+        }
+        if (!rawValue) {
+            container.textContent = 'Введите значение для фильтрации.';
+            return;
+        }
+
+        const value = (field === 'age') ? Number(rawValue) : rawValue;
+
+        if (field === 'age' && isNaN(value)) {
+            container.textContent = 'Для фильтрации по возрасту введите число.';
+            return;
+        }
+
+        const criteria = { [field]: value };
+        const filtered = filterData(users, criteria);
+
+        if (!filtered.length) {
+            container.textContent =
+                `По критерию ${JSON.stringify(criteria)} сотрудников не найдено.`;
+            return;
+        }
+
+        const lines = filtered.map(u =>
+            `Имя: ${u.name}, возраст: ${u.age}, город: ${u.city}, профессия: ${u.job}`
+        );
+        container.textContent =
+            `Критерий: ${JSON.stringify(criteria)}\nНайдено: ${filtered.length}\n\n` +
+            lines.join('\n');
+    }
+</script>
+
+</body>
+</html>
